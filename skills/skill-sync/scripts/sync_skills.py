@@ -6,7 +6,6 @@ from central 99_Skills to each tool's directory.
 Supports:
 - Codex:       ~/.codex/skills/{name}/ (directory symlink)
 - Claude Code: ~/.claude/commands/{name}.md (file symlink to SKILL.md, prompt-only skills)
-- Claw-Empire: ~/claw-empire/tools/{name}/ (directory symlink)
 - Project:     claude@~/path/to/project → project/.claude/commands/{name}.md
 
 Usage:
@@ -23,7 +22,6 @@ from pathlib import Path
 TOOL_TARGETS = {
     "codex": Path.home() / ".codex" / "skills",
     "claude": Path.home() / ".claude" / "commands",
-    "claw-empire": Path.home() / "claw-empire" / "tools",
 }
 
 DEFAULT_TARGETS = ["codex", "claude"]
@@ -34,7 +32,6 @@ IGNORE_DIRS = {".system"}
 # Skills that are system/built-in for a specific tool — never ingest
 TOOL_SYSTEM_SKILLS: dict[str, set[str]] = {
     "codex": {"skill-creator", "skill-installer"},
-    "claw-empire": {"playwright-mcp", "ppt_team_agent"},
 }
 
 

@@ -535,17 +535,17 @@ phase_3_discord_setup() {
     success "bot_settings.json 생성 완료"
 
     # --- PCD .env 생성 ---
+    local session_auth_token
+    session_auth_token="$(openssl rand -base64 32)"
+
+    if [[ -f "$PCD_DIR/.env" ]]; then
+        local env_backup="env.bak.$(date +%Y%m%d-%H%M%S)"
+        cp "$PCD_DIR/.env" "$PCD_DIR/$env_backup"
+        info "기존 .env 백업: $env_backup"
+    fi
+
+    mkdir -p "$PCD_DIR"
     if [[ -n "$announce_token" ]]; then
-        local session_auth_token
-        session_auth_token="$(openssl rand -base64 32)"
-
-        if [[ -f "$PCD_DIR/.env" ]]; then
-            local env_backup="env.bak.$(date +%Y%m%d-%H%M%S)"
-            cp "$PCD_DIR/.env" "$PCD_DIR/$env_backup"
-            info "기존 .env 백업: $env_backup"
-        fi
-
-        mkdir -p "$PCD_DIR"
         cat > "$PCD_DIR/.env" << ENVEOF
 # PCD Server Configuration
 # Discord announce bot token for forwarding CEO messages to agent channels
@@ -554,12 +554,19 @@ DISCORD_ANNOUNCE_BOT_TOKEN=$announce_token
 # PCD API authentication token (for send-target endpoint etc.)
 SESSION_AUTH_TOKEN=$session_auth_token
 ENVEOF
-        success "PCD .env 생성 완료 (SESSION_AUTH_TOKEN 자동 생성)"
-        info "생성된 SESSION_AUTH_TOKEN: $session_auth_token"
-        info "이 토큰은 PCD launchd plist에도 반영해야 합니다"
+        success "PCD .env 생성 완료 (Announce 봇 + SESSION_AUTH_TOKEN)"
     else
-        skip "PCD .env 건너뜀 (Announce 봇 토큰 미입력)"
+        cat > "$PCD_DIR/.env" << ENVEOF
+# PCD Server Configuration
+# Discord announce bot token — not configured (agent messaging disabled)
+# DISCORD_ANNOUNCE_BOT_TOKEN=
+
+# PCD API authentication token (for send-target endpoint etc.)
+SESSION_AUTH_TOKEN=$session_auth_token
+ENVEOF
+        success "PCD .env 생성 완료 (SESSION_AUTH_TOKEN만, Announce 봇 미설정)"
     fi
+    info "생성된 SESSION_AUTH_TOKEN: $session_auth_token"
 }
 
 # =============================================================================
@@ -573,12 +580,13 @@ phase_4_clone_repos() {
     info "RemoteCC 저장소 확인"
     if [[ -d "$REMOTECC_DIR/.git" ]]; then
         success "RemoteCC 이미 존재: $REMOTECC_DIR"
-        # 최신 상태 확인
         if ! $DRY_RUN; then
             pushd "$REMOTECC_DIR" > /dev/null
             local rcc_branch
             rcc_branch="$(git branch --show-current 2>/dev/null || echo '?')"
             info "  현재 브랜치: $rcc_branch"
+            info "  최신 코드 가져오는 중..."
+            git pull --ff-only 2>/dev/null && success "  git pull 완료" || warn "  git pull 실패 (수동 확인 필요)"
             popd > /dev/null
         fi
     else
@@ -597,6 +605,8 @@ phase_4_clone_repos() {
             local pcd_branch
             pcd_branch="$(git branch --show-current 2>/dev/null || echo '?')"
             info "  현재 브랜치: $pcd_branch"
+            info "  최신 코드 가져오는 중..."
+            git pull --ff-only 2>/dev/null && success "  git pull 완료" || warn "  git pull 실패 (수동 확인 필요)"
             popd > /dev/null
         fi
     else

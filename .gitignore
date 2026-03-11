@@ -11,7 +11,14 @@ dist/
 .DS_Store
 Thumbs.db
 
+# Python
+*.pyc
+__pycache__/
+
 # Editor
 *.swp
 *.swo
 *~
+
+# Local env overrides
+.env.local

@@ -123,9 +123,9 @@ bash setup.sh
 
 ## 스킬 분류
 
-### 범용 스킬 (즉시 사용 가능, 11개)
+### 범용 스킬 (즉시 사용 가능, 10개)
 - anything-to-notebooklm, digest, doc, excalidraw-diagram, naver-shopping
-- pdf, screenshot, send-agent-message, speech, spreadsheet, transcribe
+- pdf, screenshot, speech, spreadsheet, transcribe
 
 ### 인프라 스킬 (부트스트랩 리포 포함, 10개)
 - skill-sync, pcd-runtime-ops, rcc-release, remotecc-restart, remotecc-runtime-ops

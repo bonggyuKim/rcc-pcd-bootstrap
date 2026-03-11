@@ -10,7 +10,16 @@ CHANNEL_HINT="${5:-}"
 AGENTS_ROOT="${AGENTS_ROOT:-$HOME/.remotecc/role-context}"
 ROLE_MAP="$HOME/.remotecc/role_map.json"
 IDENTITY="${AGENTS_ROOT}/${ROLE_ID}.md"
-GHOSTTY="/Applications/Ghostty.app/Contents/MacOS/ghostty"
+# Terminal emulator: Ghostty if available, else fallback to macOS Terminal.app / xterm
+if [[ -x "/Applications/Ghostty.app/Contents/MacOS/ghostty" ]]; then
+  TERMINAL_CMD="/Applications/Ghostty.app/Contents/MacOS/ghostty"
+elif command -v ghostty &>/dev/null; then
+  TERMINAL_CMD="ghostty"
+elif [[ -d "/System/Applications/Utilities/Terminal.app" ]]; then
+  TERMINAL_CMD="open -a Terminal"
+else
+  TERMINAL_CMD="xterm"
+fi
 
 sanitize_session_suffix() {
   local raw="$1"
@@ -30,8 +39,8 @@ if [[ ! -f "$IDENTITY" ]]; then
   exit 1
 fi
 
-if [[ "$MACHINE" != "mac-mini" && "$MACHINE" != "mac-book" ]]; then
-  echo "ERROR: machine must be mac-mini or mac-book" >&2
+if [[ -z "$MACHINE" ]]; then
+  echo "ERROR: machine name is required" >&2
   exit 1
 fi
 
@@ -97,13 +106,13 @@ SESSION_MODE="$MODE"
 # --- Build CLI command per provider ---
 if [[ "$PROVIDER" == "claude" ]]; then
   case "$SESSION_MODE" in
-    new)  CLI_CMD="claude --append-system-prompt \"\$(cat ${IDENTITY})\" --dangerously-skip-permissions" ;;
+    new)  CLI_CMD="claude --append-system-prompt \"\$(cat '${IDENTITY}')\" --dangerously-skip-permissions" ;;
     pick) CLI_CMD="claude --resume --dangerously-skip-permissions" ;;
     *)    CLI_CMD="claude --continue --dangerously-skip-permissions" ;;
   esac
 else
   case "$SESSION_MODE" in
-    new)  CLI_CMD="codex --dangerously-bypass-approvals-and-sandbox \"\$(cat ${IDENTITY})\"" ;;
+    new)  CLI_CMD="codex --dangerously-bypass-approvals-and-sandbox \"\$(cat '${IDENTITY}')\"" ;;
     pick) CLI_CMD="codex resume --dangerously-bypass-approvals-and-sandbox" ;;
     *)    CLI_CMD="codex --dangerously-bypass-approvals-and-sandbox" ;;
   esac
@@ -132,7 +141,11 @@ LABEL="continue (latest)"
 if $IS_LOCAL; then
   eval "$SETUP"
   if [[ "$MODE" != "headless" ]]; then
-    nohup "$GHOSTTY" -e tmux attach-session -t "${SESSION_NAME}" &>/dev/null &
+    if [[ "$TERMINAL_CMD" == "open -a Terminal" ]]; then
+      $TERMINAL_CMD tmux attach-session -t "${SESSION_NAME}" &
+    else
+      nohup $TERMINAL_CMD -e tmux attach-session -t "${SESSION_NAME}" &>/dev/null &
+    fi
   fi
   echo "OK: ${SESSION_NAME} (${PROVIDER}, ${LABEL}) on ${MACHINE} (local)"
 else
@@ -140,7 +153,7 @@ else
   REMOTE_SETUP="${REMOTE_PREFIX} ${SETUP}"
   ssh "$MACHINE" "zsh -lc $(printf '%q' "$REMOTE_SETUP")"
   if [[ "$MODE" != "headless" ]]; then
-    REMOTE_ATTACH="${REMOTE_PREFIX} nohup '${GHOSTTY}' -e tmux attach-session -t '${SESSION_NAME}' &>/dev/null &"
+    REMOTE_ATTACH="${REMOTE_PREFIX} nohup ${TERMINAL_CMD} -e tmux attach-session -t '${SESSION_NAME}' &>/dev/null &"
     ssh "$MACHINE" "zsh -lc $(printf '%q' "$REMOTE_ATTACH")"
   fi
   echo "OK: ${SESSION_NAME} (${PROVIDER}, ${LABEL}) on ${MACHINE} (remote)"

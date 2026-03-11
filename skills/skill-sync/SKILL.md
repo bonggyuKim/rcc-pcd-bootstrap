@@ -3,7 +3,7 @@ name: skill-sync
 description: Distribute skills from central 99_Skills to each tool's directory via symlinks. Use when adding a new skill, changing skill targets, or after pulling Obsidian Sync updates that include new skills.
 ---
 
-Use this skill to synchronize skills across Codex, Claude Code, and Claw-Empire.
+Use this skill to synchronize skills across Codex and Claude Code.
 
 ## Run
 
@@ -26,7 +26,6 @@ python3 <skill_dir>/scripts/sync_skills.py \
 2. For each skill, creates symlinks in each target tool's expected location:
    - **Codex**: `~/.codex/skills/{name}/` (directory symlink)
    - **Claude Code**: `~/.claude/commands/{name}.md` (file symlink to SKILL.md)
-   - **Claw-Empire**: `~/claw-empire/tools/{name}/` (directory symlink)
 3. Existing correct symlinks are skipped; wrong-target symlinks are updated; real files/dirs are never overwritten.
 
 ## Adding a new skill
@@ -42,7 +41,7 @@ python3 <skill_dir>/scripts/sync_skills.py \
 ```json
 {
   "skill-name": {
-    "targets": ["codex", "claude", "claw-empire"]
+    "targets": ["codex", "claude"]
   }
 }
 ```

@@ -194,8 +194,8 @@ $HOME/
 │   └── state/pixel-claw-dashboard/
 │       ├── prod/                # Production DB
 │       └── logs/                # Service logs
-└── Library/LaunchAgents/        # macOS only
-    └── .config/systemd/user/    # Linux only
+├── Library/LaunchAgents/        # macOS only
+└── .config/systemd/user/        # Linux only
 ```
 
 ## Ports
