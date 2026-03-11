@@ -195,7 +195,9 @@ phase_1_prerequisites() {
         info "Rust 설치 중... (rustup)"
         run curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
         if ! $DRY_RUN; then
-            source "$HOME/.cargo/env"
+            # PATH에 cargo 추가 (현재 세션 + 이후 명령)
+            export PATH="$HOME/.cargo/bin:$PATH"
+            [[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
         fi
         success "Rust 설치 완료"
     fi
@@ -639,6 +641,11 @@ phase_5_build_install() {
         if ! $DRY_RUN; then
             pushd "$REMOTECC_DIR" > /dev/null
             cargo build --release
+            if [[ ! -f "target/release/remotecc" ]]; then
+                fail "cargo build 성공했지만 바이너리가 없습니다: target/release/remotecc"
+                popd > /dev/null
+                return
+            fi
             # 수동 바이너리 배치
             mkdir -p "$REMOTECC_CONFIG_DIR/bin"
             cp target/release/remotecc "$REMOTECC_CONFIG_DIR/bin/remotecc"
@@ -677,6 +684,12 @@ phase_5_build_install() {
             pnpm install
             pnpm build
             popd > /dev/null
+            # deploy 스크립트 없이 빌드한 경우 current symlink 생성
+            if [[ ! -e "$PCD_SHARE_DIR/current" ]]; then
+                mkdir -p "$PCD_SHARE_DIR"
+                ln -sfn "$PCD_DIR" "$PCD_SHARE_DIR/current"
+                info "PCD current symlink 생성: $PCD_SHARE_DIR/current → $PCD_DIR"
+            fi
         else
             echo -e "${DIM}  [DRY-RUN] cd $PCD_DIR && pnpm install && pnpm build${NC}"
         fi
@@ -849,12 +862,19 @@ _phase_8_launchd() {
     if [[ -f "$rcc_plist" ]] && ! $DRY_RUN; then
         if launchctl print "gui/$uid/$rcc_label" >/dev/null 2>&1; then
             info "기존 RCC 서비스 재시작..."
-            launchctl kickstart -k "gui/$uid/$rcc_label"
+            if launchctl kickstart -k "gui/$uid/$rcc_label"; then
+                success "RCC dcserver LaunchAgent 재시작됨"
+            else
+                warn "RCC LaunchAgent kickstart 실패. 수동 확인 필요: launchctl print gui/$uid/$rcc_label"
+            fi
         else
             info "RCC 서비스 로드..."
-            launchctl bootstrap "gui/$uid" "$rcc_plist"
+            if launchctl bootstrap "gui/$uid" "$rcc_plist"; then
+                success "RCC dcserver LaunchAgent 활성화"
+            else
+                warn "RCC LaunchAgent bootstrap 실패. plist 확인: $rcc_plist"
+            fi
         fi
-        success "RCC dcserver LaunchAgent 활성화"
     fi
 
     # --- PCD plist ---
@@ -882,12 +902,19 @@ _phase_8_launchd() {
     if [[ -f "$pcd_plist" ]] && ! $DRY_RUN; then
         if launchctl print "gui/$uid/$pcd_label" >/dev/null 2>&1; then
             info "기존 PCD 서비스 재시작..."
-            launchctl kickstart -k "gui/$uid/$pcd_label"
+            if launchctl kickstart -k "gui/$uid/$pcd_label"; then
+                success "PCD LaunchAgent 재시작됨"
+            else
+                warn "PCD LaunchAgent kickstart 실패. 수동 확인 필요: launchctl print gui/$uid/$pcd_label"
+            fi
         else
             info "PCD 서비스 로드..."
-            launchctl bootstrap "gui/$uid" "$pcd_plist"
+            if launchctl bootstrap "gui/$uid" "$pcd_plist"; then
+                success "PCD LaunchAgent 활성화"
+            else
+                warn "PCD LaunchAgent bootstrap 실패. plist 확인: $pcd_plist"
+            fi
         fi
-        success "PCD LaunchAgent 활성화"
     fi
 }
 

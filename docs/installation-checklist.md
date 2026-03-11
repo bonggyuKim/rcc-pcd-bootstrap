@@ -11,7 +11,8 @@
 - [ ] Ubuntu 배포판 설치: `wsl --install -d Ubuntu-24.04`
 - [ ] WSL2에서 systemd 활성화:
 ```bash
-echo -e '[boot]\nsystemd=true' | sudo tee /etc/wsl.conf
+grep -q 'systemd=true' /etc/wsl.conf 2>/dev/null || \
+  echo -e '[boot]\nsystemd=true' | sudo tee -a /etc/wsl.conf
 ```
 - [ ] PowerShell에서 WSL 재시작: `wsl --shutdown` 후 다시 열기
 - [ ] systemd 동작 확인: `systemctl --user status`

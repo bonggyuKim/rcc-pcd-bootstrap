@@ -26,17 +26,19 @@ Discord ←→ RemoteCC (Rust) ←→ Claude/Codex CLI ←→ tmux
 
 ## Prerequisites
 
-Before running the setup script, you need:
+The setup script auto-installs most dependencies (Rust, Node.js, pnpm, tmux, etc.). You only need to prepare these beforehand:
 
 1. **Discord Bot Tokens** — Create bots at [Discord Developer Portal](https://discord.com/developers/applications)
    - Claude session bot (required)
    - Codex session bot (optional)
    - PCD announce bot (optional)
-   - Enable **Message Content Intent** for each bot
+   - For each bot: Bot tab → enable **Message Content Intent** (allows the bot to read message text)
+   - OAuth2 → URL Generator → select `bot` + `applications.commands` → Bot Permissions: `Administrator`
+   - Use the generated URL to invite each bot to your Discord server
 
 2. **API Keys**
-   - Anthropic API key for Claude Code
-   - OpenAI API key for Codex (optional)
+   - Anthropic API key for Claude Code — [Anthropic Console](https://console.anthropic.com/)
+   - OpenAI API key for Codex (optional) — [OpenAI Platform](https://platform.openai.com/)
 
 3. **Your Discord User ID** — Enable Developer Mode in Discord settings, right-click your profile → Copy User ID
 
@@ -64,8 +66,10 @@ wsl --install -d Ubuntu-24.04
 ```bash
 # In WSL2 terminal:
 # Enable systemd (required for background services)
-echo -e '[boot]\nsystemd=true' | sudo tee /etc/wsl.conf
-# Restart WSL from PowerShell: wsl --shutdown
+# Check if already configured:
+grep -q 'systemd=true' /etc/wsl.conf 2>/dev/null || \
+  echo -e '[boot]\nsystemd=true' | sudo tee -a /etc/wsl.conf
+# Restart WSL from PowerShell: wsl --shutdown, then reopen WSL
 
 # Then:
 git clone https://github.com/itismyfield/rcc-pcd-bootstrap.git
@@ -96,18 +100,36 @@ bash setup.sh --help         # Show help
 
 ## After Setup
 
+Follow these steps in order:
+
+### 1. Authenticate CLI tools
 ```bash
-# Authenticate CLI tools
 claude login
 codex auth          # if installed
-
-# Edit channel-to-role mapping
-nano ~/.remotecc/role_map.json
-
-# Verify services are running
-curl localhost:8791/health                    # PCD health check
-tail -20 ~/.remotecc/dcserver.stderr.log      # RCC logs
 ```
+
+### 2. Verify services are running
+```bash
+# macOS
+launchctl list | grep remotecc        # RCC service status
+launchctl list | grep pixelclaw       # PCD service status
+
+# Linux / WSL2
+systemctl --user status remotecc-dcserver
+systemctl --user status pixelclaw-dashboard
+
+# Check logs for errors
+tail -20 ~/.remotecc/dcserver.stderr.log
+
+# PCD health check (should return OK)
+curl localhost:8791/health
+```
+
+### 3. Create channel-to-role mapping
+See [Agent & Memory Configuration](#agent--memory-configuration) below for the full `role_map.json` schema.
+
+### 4. Test in Discord
+Send a test message in one of your bot channels. The bot should respond.
 
 ### Service Management
 

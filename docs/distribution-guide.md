@@ -132,10 +132,9 @@ bash setup.sh
 - send-agent-message, cross-validation, local-agent-session
 - orchestration-state-snapshot, tmux-parallel-watch
 
-### 프로젝트/개인 스킬 (커스터마이징 필요)
-- cookingheart-* (CookingHeart 프로젝트 전용)
-- family-* / banchan-* (가족 자동화 전용)
-- coupang-cart-routine, gdd-review
+### 프로젝트 스킬 (사용자 추가)
+프로젝트 특화 스킬은 자신의 워크플로우에 맞게 추가할 수 있습니다.
+`skills/` 디렉토리에 `SKILL.md` + `scripts/` 구조로 생성 후 `skill-sync`를 실행하면 됩니다.
 
 ---
 
