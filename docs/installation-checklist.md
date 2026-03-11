@@ -115,10 +115,8 @@ grep -q 'systemd=true' /etc/wsl.conf 2>/dev/null || \
   - 기본 템플릿은 스크립트가 생성하지 않으므로 기존 사용자 것을 참고
 
 ### C4. 방화벽 허용
-- [ ] **macOS**: Node.js, Ghostty 등 네트워크 허용 팝업이 반복되면:
-```bash
-sudo ~/bin/fix-firewall.sh
-```
+- [ ] **macOS**: Node.js 등 네트워크 허용 팝업이 나타나면 "허용" 클릭
+  - 반복 팝업이 문제되면: 시스템 설정 → 개인정보 및 보안 → 방화벽에서 해당 앱 허용
 - [ ] **WSL2/Linux**: 별도 방화벽 설정 불필요 (Windows 방화벽이 WSL2 트래픽 허용)
   - 외부 접근 필요 시 Windows 방화벽에서 포트 8791 허용
 

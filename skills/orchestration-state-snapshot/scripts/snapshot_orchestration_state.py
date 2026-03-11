@@ -11,7 +11,7 @@ OUT_ROOT = HOME / ".local" / "state" / "orchestration-state-snapshot"
 SNAPSHOT_DIR = OUT_ROOT / "snapshot"
 LAUNCH_AGENTS_DIR = HOME / "Library" / "LaunchAgents"
 REMOTECC_DIR = HOME / ".remotecc"
-PCD_DB = HOME / "PixelClawDashboard" / "pixel-claw-dashboard.sqlite"
+PCD_DB = HOME / ".local" / "state" / "pixel-claw-dashboard" / "prod" / "pixel-claw-dashboard.sqlite"
 
 # Configurable launchd label prefixes to capture
 LAUNCHD_LABEL_PREFIXES = [

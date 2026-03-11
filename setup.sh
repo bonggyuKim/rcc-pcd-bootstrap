@@ -30,12 +30,13 @@ REMOTECC_CONFIG_DIR="$HOME/.remotecc"
 PCD_DIR="$HOME/PixelClawDashboard"
 PCD_SHARE_DIR="$HOME/.local/share/pixel-claw-dashboard"
 PCD_STATE_DIR="$HOME/.local/state/pixel-claw-dashboard"
-# Skills: bootstrap repo 내에서 실행 시 로컬 skills/ 사용, 아니면 Obsidian fallback
+# Skills: bootstrap repo 내에서 실행 시 로컬 skills/ 사용
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ -d "$SCRIPT_DIR/skills" ]]; then
     SKILLS_DIR="$SCRIPT_DIR/skills"
 else
-    SKILLS_DIR="$HOME/ObsidianVault/RemoteVault/99_Skills"
+    SKILLS_DIR=""
+    # Skills directory not found — skill sync will be skipped in Phase 7
 fi
 CLAUDE_COMMANDS_DIR="$HOME/.claude/commands"
 
@@ -532,7 +533,8 @@ phase_3_discord_setup() {
 }"
 
     echo "$settings_json" > "$REMOTECC_CONFIG_DIR/bot_settings.json"
-    success "bot_settings.json 생성 완료"
+    chmod 600 "$REMOTECC_CONFIG_DIR/bot_settings.json"
+    success "bot_settings.json 생성 완료 (권한: 600)"
 
     # --- PCD .env 생성 ---
     local session_auth_token
@@ -566,6 +568,7 @@ SESSION_AUTH_TOKEN=$session_auth_token
 ENVEOF
         success "PCD .env 생성 완료 (SESSION_AUTH_TOKEN만, Announce 봇 미설정)"
     fi
+    chmod 600 "$PCD_DIR/.env"
     info "생성된 SESSION_AUTH_TOKEN: $session_auth_token"
 }
 
@@ -822,11 +825,10 @@ phase_7_skills_setup() {
             success "스킬 심링크 생성 완료"
         fi
     else
-        warn "Obsidian vault 스킬 디렉토리 없음: $SKILLS_DIR"
+        warn "스킬 디렉토리를 찾을 수 없습니다"
         echo ""
-        echo -e "  ${DIM}다음 중 하나를 수행하세요:${NC}"
-        echo -e "  ${DIM}1. Obsidian Sync 설정 후 다시 이 스크립트를 실행${NC}"
-        echo -e "  ${DIM}2. 스킬 파일을 수동으로 $CLAUDE_COMMANDS_DIR/ 에 복사${NC}"
+        echo -e "  ${DIM}이 스크립트를 rcc-pcd-bootstrap 디렉토리 안에서 실행하세요:${NC}"
+        echo -e "  ${DIM}  cd rcc-pcd-bootstrap && bash setup.sh${NC}"
         echo ""
     fi
 }
