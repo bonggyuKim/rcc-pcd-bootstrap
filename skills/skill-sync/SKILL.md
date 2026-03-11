@@ -8,15 +8,15 @@ Use this skill to synchronize skills across Codex, Claude Code, and Claw-Empire.
 ## Run
 
 ```bash
-python3 ~/ObsidianVault/RemoteVault/99_Skills/skill-sync/scripts/sync_skills.py \
-  --central ~/ObsidianVault/RemoteVault/99_Skills \
+python3 <skill_dir>/scripts/sync_skills.py \
+  --central <skills_central_dir> \
   --verbose
 ```
 
 Dry-run (preview only):
 ```bash
-python3 ~/ObsidianVault/RemoteVault/99_Skills/skill-sync/scripts/sync_skills.py \
-  --central ~/ObsidianVault/RemoteVault/99_Skills \
+python3 <skill_dir>/scripts/sync_skills.py \
+  --central <skills_central_dir> \
   --verbose --dry-run
 ```
 

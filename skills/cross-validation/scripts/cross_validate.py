@@ -22,7 +22,7 @@ except Exception:  # pragma: no cover - local fallback for direct execution
 
 
 def default_output_dir() -> str:
-    fallback = Path.home() / "ObsidianVault" / "RemoteVault" / "80_검증" / "교차검증"
+    fallback = Path.home() / "cross-validation-reports"
     if resolve_vault_path is None:
         return str(fallback)
     resolved = resolve_vault_path("cross_validation_root", start=SCRIPT_DIR, default=fallback)

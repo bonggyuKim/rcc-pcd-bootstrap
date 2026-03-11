@@ -194,11 +194,11 @@ Create `~/.remotecc/role_map.json` to bind Discord channels to agent roles:
 ```json
 {
   "byChannelId": {
-    "123456789012345678": {
+    "<YOUR_CHANNEL_ID_1>": {
       "roleId": "mac-mini",
       "promptFile": "~/.remotecc/role-context/mac-mini.md"
     },
-    "234567890123456789": {
+    "<YOUR_CHANNEL_ID_2>": {
       "roleId": "pmd",
       "promptFile": "~/.remotecc/role-context/pmd.md",
       "provider": "claude",

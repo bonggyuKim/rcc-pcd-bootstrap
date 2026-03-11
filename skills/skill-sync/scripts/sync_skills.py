@@ -192,7 +192,7 @@ def resolve_project_target(target: str) -> tuple[str, Path]:
     """Resolve a target string to (tool_type, target_dir).
 
     Supports project-level targets via '@' syntax:
-      "claude@~/ObsidianVault/CookingHeart" → ("claude", ~/ObsidianVault/CookingHeart/.claude/commands/)
+      "claude@~/MyProject" → ("claude", ~/MyProject/.claude/commands/)
       "codex@~/MyProject"                   → ("codex",  ~/MyProject/.codex/skills/)
     Plain targets fall back to TOOL_TARGETS.
     """

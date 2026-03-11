@@ -39,7 +39,7 @@ description: 현재 채널의 에이전트를 로컬 Ghostty 터미널에서 열
 
 ## 실행
 ```bash
-bash ~/ObsidianVault/RemoteVault/99_Skills/local-agent-session/scripts/open_local_agent.sh <roleId> <mac-mini|mac-book> [claude|codex] [new|pick|headless] [channelName|channelId]
+bash <skill_dir>/scripts/open_local_agent.sh <roleId> <mac-mini|mac-book> [claude|codex] [new|pick|headless] [channelName|channelId]
 ```
 
 - 3번째 인자 생략 시 기본값은 `claude`. 호출하는 에이전트가 자신의 provider를 알고 있으므로 적절히 넘겨야 한다.

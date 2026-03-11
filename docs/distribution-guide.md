@@ -9,7 +9,7 @@ Discord ←→ RemoteCC (Rust, dcserver) ←→ Claude/Codex CLI ←→ tmux
                 ↕
         PixelClawDashboard (Node.js) ←→ SQLite DB
                 ↕
-        Obsidian Vault (99_Skills/) ←→ ~/.claude/commands/ (symlink)
+        Skills (central dir) ←→ ~/.claude/commands/ (symlink)
 ```
 
 ### 3개 핵심 컴포넌트
@@ -18,7 +18,7 @@ Discord ←→ RemoteCC (Rust, dcserver) ←→ Claude/Codex CLI ←→ tmux
 |----------|------|------|
 | RemoteCC (RCC) | Rust + Serenity | Discord에서 Claude/Codex CLI 원격 제어 |
 | PixelClawDashboard (PCD) | Node.js + React + SQLite | 에이전트 대시보드 + Discord 공지봇 |
-| Skills System | Obsidian + symlinks | 스킬 중앙 관리 및 배포 |
+| Skills System | symlinks | 스킬 중앙 관리 및 배포 |
 
 ---
 
@@ -63,7 +63,9 @@ Discord ←→ RemoteCC (Rust, dcserver) ←→ Claude/Codex CLI ←→ tmux
 ### 원클릭 설치
 
 ```bash
-bash ~/ObsidianVault/RemoteVault/99_Skills/_shared/scripts/bootstrap-setup.sh
+git clone https://github.com/itismyfield/rcc-pcd-bootstrap.git
+cd rcc-pcd-bootstrap
+bash setup.sh
 ```
 
 스크립트가 OS를 자동 감지하여 macOS/WSL2/Linux에 맞게 실행:
@@ -112,8 +114,7 @@ bash ~/ObsidianVault/RemoteVault/99_Skills/_shared/scripts/bootstrap-setup.sh
   ├── #qad-cc     (QA 디렉터)
   ├── ...
 📁 개인
-  ├── #오비서-cc
-  ├── #요비서-cc
+  ├── #my-assistant-cc
 📁 일반
   ├── #mac-mini   (메인 제어)
 ```
@@ -126,10 +127,10 @@ bash ~/ObsidianVault/RemoteVault/99_Skills/_shared/scripts/bootstrap-setup.sh
 - anything-to-notebooklm, digest, doc, excalidraw-diagram, naver-shopping
 - pdf, screenshot, send-agent-message, speech, spreadsheet, transcribe
 
-### 인프라 스킬 (경로 포터블화 완료, 12개)
+### 인프라 스킬 (부트스트랩 리포 포함, 10개)
 - skill-sync, pcd-runtime-ops, rcc-release, remotecc-restart, remotecc-runtime-ops
-- md-source-relocator, cross-validation, devstack-updater, local-agent-session
-- orchestration-state-snapshot, tmux-parallel-watch, create-issue
+- send-agent-message, cross-validation, local-agent-session
+- orchestration-state-snapshot, tmux-parallel-watch
 
 ### 프로젝트/개인 스킬 (커스터마이징 필요)
 - cookingheart-* (CookingHeart 프로젝트 전용)
@@ -146,17 +147,15 @@ bash ~/ObsidianVault/RemoteVault/99_Skills/_shared/scripts/bootstrap-setup.sh
 $HOME/
 ├── remotecc/                    # RCC 소스코드
 ├── PixelClawDashboard/          # PCD 소스코드
-├── ObsidianVault/RemoteVault/   # Obsidian 볼트 (source of truth)
-│   ├── 99_Skills/               # 스킬 중앙 저장소
-│   └── agents/                  # 에이전트 identity/memory
 ├── .remotecc/                   # RCC 런타임
 │   ├── bin/remotecc             # 바이너리 (symlink → releases/current)
 │   ├── bot_settings.json        # Discord 봇 설정
 │   ├── role_map.json            # 채널↔역할 매핑
-│   └── role-context/            # 에이전트 프롬프트 (symlink → agents/)
+│   ├── role-context/            # 에이전트 identity 프롬프트
+│   └── shared_agent_memory/     # 에이전트 간 공유 메모리 (자동 관리)
 ├── .claude/
-│   ├── commands/                # 스킬 symlinks → 99_Skills/
-│   └── CLAUDE.md                # 전역 워크플로우 설정
+│   ├── CLAUDE.md                # 전역 워크플로우 설정
+│   └── commands/                # 스킬 symlinks
 ├── .local/
 │   ├── share/pixel-claw-dashboard/
 │   │   ├── current/             # PCD 활성 릴리즈 (symlink)
@@ -209,9 +208,9 @@ cd ~/remotecc && git pull && bash scripts/install-stable.sh
 # PCD 업데이트
 cd ~/PixelClawDashboard && git pull && bash scripts/runtime/deploy-stable-release.sh
 
-# 스킬 동기화
-python3 ~/ObsidianVault/RemoteVault/99_Skills/skill-sync/scripts/sync_skills.py \
-  --central ~/ObsidianVault/RemoteVault/99_Skills --verbose
+# 스킬 동기화 (부트스트랩 리포에서)
+python3 skills/skill-sync/scripts/sync_skills.py \
+  --central skills/ --verbose
 ```
 
 ---

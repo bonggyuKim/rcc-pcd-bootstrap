@@ -92,14 +92,17 @@ echo -e '[boot]\nsystemd=true' | sudo tee /etc/wsl.conf
 - [ ] `claude login` — Claude Code 로그인
 - [ ] `codex auth` — Codex CLI 인증 (설치한 경우)
 
-### C2. role_map.json 편집
-- [ ] `~/.remotecc/role_map.json` 생성/편집
-- [ ] Discord 채널 ID와 에이전트 역할을 매핑
-- [ ] 예시:
+### C2. role_map.json 기본 생성
+- [ ] `~/.remotecc/role_map.json` 생성 (상세 설정은 C6 참조)
+- [ ] 최소 예시:
 ```json
 {
-  "123456789012345678": "mac-mini",
-  "234567890123456789": "pmd"
+  "byChannelId": {
+    "<YOUR_CHANNEL_ID>": {
+      "roleId": "mac-mini",
+      "promptFile": "~/.remotecc/role-context/mac-mini.md"
+    }
+  }
 }
 ```
 - [ ] 채널 ID 확인: Discord 개발자 모드에서 채널 우클릭 > "채널 ID 복사"
@@ -173,7 +176,7 @@ EOF
 - [ ] `role_map.json`의 `promptFile` 경로가 실제 파일과 일치하는지 확인
 - [ ] Obsidian vault에서 관리하는 경우 심링크 사용 가능:
 ```bash
-ln -s ~/ObsidianVault/agents/my-agent.md ~/.remotecc/role-context/my-agent.md
+ln -s ~/my-vault/agents/my-agent.md ~/.remotecc/role-context/my-agent.md
 ```
 
 ### C8. shared_agent_memory (자동 관리)

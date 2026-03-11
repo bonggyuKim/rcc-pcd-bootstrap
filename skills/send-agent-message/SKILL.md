@@ -14,26 +14,12 @@ PCD DB의 `agents` 테이블에서 채널 ID를 조회하거나, 아래 구조�
 
 | 역할 | 채널명 | 채널 ID |
 |------|--------|---------|
-| ch-pmd (claude) | cookingheart-pm-cc | `<channel-id>` |
-| ch-pd (claude) | cookingheart-pd-cc | `<channel-id>` |
-| ch-dd (claude) | cookingheart-dd-cc | `<channel-id>` |
-| ch-td (claude) | cookingheart-td-cc | `<channel-id>` |
-| ch-tad (claude) | cookingheart-tad-cc | `<channel-id>` |
-| ch-ad (claude) | cookingheart-ad-cc | `<channel-id>` |
-| ch-qad (claude) | cookingheart-qad-cc | `<channel-id>` |
-| ch-pmd (codex) | cookingheart-pm-cdx | `<channel-id>` |
-| ch-pd (codex) | cookingheart-pd-cdx | `<channel-id>` |
-| ch-dd (codex) | cookingheart-dd-cdx | `<channel-id>` |
-| ch-td (codex) | cookingheart-td-cdx | `<channel-id>` |
-| ch-tad (codex) | cookingheart-tad-cdx | `<channel-id>` |
-| ch-ad (codex) | cookingheart-ad-cdx | `<channel-id>` |
-| ch-qad (codex) | cookingheart-qad-cdx | `<channel-id>` |
-| PCD (claude) | pixelclawdashboard-cc | `<channel-id>` |
-| PCD (codex) | pixelclawdashboard-cdx | `<channel-id>` |
-| RCC (claude) | remotecc-cc | `<channel-id>` |
-| RCC (codex) | remotecc-cdx | `<channel-id>` |
+| agent-a (claude) | agent-a-cc | `<channel-id>` |
+| agent-a (codex) | agent-a-cdx | `<channel-id>` |
+| agent-b (claude) | agent-b-cc | `<channel-id>` |
+| agent-b (codex) | agent-b-cdx | `<channel-id>` |
 
-> 채널 ID는 Discord 서버 설정에서 확인하거나 PCD DB를 조회하여 채운다.
+> 자신의 Discord 서버 구조에 맞게 테이블을 작성한다. 채널 ID는 Discord 개발자 모드에서 확인하거나 PCD DB를 조회하여 채운다.
 
 ## 전송 명령
 

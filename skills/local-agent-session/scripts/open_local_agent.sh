@@ -7,9 +7,9 @@ PROVIDER="${3:-claude}"
 MODE="${4:-continue}"
 CHANNEL_HINT="${5:-}"
 
-AGENTS_ROOT="$HOME/ObsidianVault/RemoteVault/agents"
+AGENTS_ROOT="${AGENTS_ROOT:-$HOME/.remotecc/role-context}"
 ROLE_MAP="$HOME/.remotecc/role_map.json"
-IDENTITY="${AGENTS_ROOT}/${ROLE_ID}/identity/IDENTITY.md"
+IDENTITY="${AGENTS_ROOT}/${ROLE_ID}.md"
 GHOSTTY="/Applications/Ghostty.app/Contents/MacOS/ghostty"
 
 sanitize_session_suffix() {

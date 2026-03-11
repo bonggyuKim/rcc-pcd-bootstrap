@@ -15,7 +15,7 @@ Prefer the launchd-managed control plane. Do not restart from a `remoteCC-*` wor
 
 Run:
 ```bash
-bash ~/ObsidianVault/RemoteVault/99_Skills/remotecc-restart/scripts/restart_remotecc.sh
+bash <skill_dir>/scripts/restart_remotecc.sh
 ```
 
 This flow:

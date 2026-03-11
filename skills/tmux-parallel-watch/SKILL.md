@@ -10,7 +10,7 @@ Use this skill right after launching parallel tmux jobs.
 1) Start tmux jobs first (one session per job).
 2) Run watcher script with the target session names:
 
-`bash ~/ObsidianVault/RemoteVault/99_Skills/tmux-parallel-watch/scripts/watch_tmux_sessions.sh <session1> <session2> ...`
+`bash <skill_dir>/scripts/watch_tmux_sessions.sh <session1> <session2> ...`
 
 3) When script exits:
 - if exit code 0: all sessions completed
@@ -23,7 +23,7 @@ Use this skill right after launching parallel tmux jobs.
 - Timeout: 60m
 
 Override example:
-`TMUX_WATCH_INTERVAL=10 TMUX_WATCH_TIMEOUT=5400 bash ~/ObsidianVault/RemoteVault/99_Skills/tmux-parallel-watch/scripts/watch_tmux_sessions.sh ch-a ch-b ch-c`
+`TMUX_WATCH_INTERVAL=10 TMUX_WATCH_TIMEOUT=5400 bash <skill_dir>/scripts/watch_tmux_sessions.sh ch-a ch-b ch-c`
 
 ## Notes
 - This watcher treats a tmux session as completed when the session no longer exists.

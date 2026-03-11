@@ -20,7 +20,7 @@ python3 <skill_dir>/scripts/cross_validate.py \
   --plan <plan_file.md> \
   --origin <codex|claude> \
   --max-rounds 3 \
-  --output-dir ~/ObsidianVault/RemoteVault/80_검증/교차검증
+  --output-dir ~/cross-validation-reports
 ```
 
 ### 필수 인자
@@ -35,7 +35,7 @@ python3 <skill_dir>/scripts/cross_validate.py \
 | 인자 | 기본값 | 설명 |
 |------|--------|------|
 | `--max-rounds` | 3 | 최대 공방 라운드 수 (1~3) |
-| `--output-dir` | ~/ObsidianVault/RemoteVault/80_검증/교차검증 | 결과 저장 경로 |
+| `--output-dir` | ~/cross-validation-reports | 결과 저장 경로 |
 | `--timeout` | 600 | 모델 호출 당 제한 시간(초) |
 
 ## 라운드 구조

@@ -9,7 +9,7 @@ Use this skill for runtime snapshot backups.
 
 Run:
 
-`python3 ~/ObsidianVault/RemoteVault/99_Skills/orchestration-state-snapshot/scripts/snapshot_orchestration_state.py`
+`python3 <skill_dir>/scripts/snapshot_orchestration_state.py`
 
 ## What it currently captures
 - sanitized RemoteCC role map / bot settings

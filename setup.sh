@@ -30,7 +30,13 @@ REMOTECC_CONFIG_DIR="$HOME/.remotecc"
 PCD_DIR="$HOME/PixelClawDashboard"
 PCD_SHARE_DIR="$HOME/.local/share/pixel-claw-dashboard"
 PCD_STATE_DIR="$HOME/.local/state/pixel-claw-dashboard"
-SKILLS_DIR="$HOME/ObsidianVault/RemoteVault/99_Skills"
+# Skills: bootstrap repo 내에서 실행 시 로컬 skills/ 사용, 아니면 Obsidian fallback
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -d "$SCRIPT_DIR/skills" ]]; then
+    SKILLS_DIR="$SCRIPT_DIR/skills"
+else
+    SKILLS_DIR="$HOME/ObsidianVault/RemoteVault/99_Skills"
+fi
 CLAUDE_COMMANDS_DIR="$HOME/.claude/commands"
 
 # GitHub 저장소
