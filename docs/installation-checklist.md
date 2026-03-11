@@ -133,9 +133,68 @@ sudo ~/bin/fix-firewall.sh
 - [ ] PCD 헬스체크: `curl localhost:8791/health`
 - [ ] Discord에서 봇 온라인 확인 후 테스트 메시지 전송
 
-### C6. 에이전트 role-context 연결 (선택)
-- [ ] 에이전트를 사용하는 경우 `~/.remotecc/role-context/` 에 프롬프트 파일 배치
-- [ ] Obsidian vault의 `agents/` 디렉토리에서 심링크 또는 복사
+### C6. role_map.json 상세 설정
+
+`~/.remotecc/role_map.json`은 Discord 채널과 에이전트 역할을 연결합니다.
+
+- [ ] 각 에이전트 채널의 **채널 ID** 확인 (개발자 모드 → 우클릭 → "채널 ID 복사")
+- [ ] `byChannelId` 에 채널별 바인딩 추가:
+```json
+{
+  "byChannelId": {
+    "<channel-id>": {
+      "roleId": "my-agent",
+      "promptFile": "~/.remotecc/role-context/my-agent.md"
+    }
+  },
+  "fallbackByChannelName": { "enabled": true },
+  "byChannelName": {}
+}
+```
+- [ ] 각 바인딩에 필요시 선택 필드 추가:
+  - `"provider": "claude"` 또는 `"codex"` — 특정 AI로 강제
+  - `"workspace": "~/my-project"` — 작업 디렉토리 지정
+- [ ] 미팅 에이전트를 사용할 경우 `meeting` 섹션 추가 (선택)
+
+### C7. 에이전트 role-context 파일 생성
+
+`~/.remotecc/role-context/` 에 각 에이전트의 정체성 파일을 배치합니다.
+
+- [ ] `mkdir -p ~/.remotecc/role-context/`
+- [ ] 에이전트별 마크다운 프롬프트 파일 생성 (최대 12,000자):
+```bash
+cat > ~/.remotecc/role-context/my-agent.md << 'EOF'
+You are the [Agent Name].
+- [역할 설명]
+- [행동 지침]
+- [보고 형식]
+EOF
+```
+- [ ] `role_map.json`의 `promptFile` 경로가 실제 파일과 일치하는지 확인
+- [ ] Obsidian vault에서 관리하는 경우 심링크 사용 가능:
+```bash
+ln -s ~/ObsidianVault/agents/my-agent.md ~/.remotecc/role-context/my-agent.md
+```
+
+### C8. shared_agent_memory (자동 관리)
+
+에이전트 간 대화 기록은 `~/.remotecc/shared_agent_memory/` 에 자동 저장됩니다.
+
+- [ ] 별도 설정 불필요 — 첫 대화 시 자동 생성
+- [ ] 역할별 `{role_id}.json` 파일로 최근 40턴 유지
+- [ ] Claude/Codex 교차 세션 경험이 자동 공유됨
+
+### C9. Claude Code 글로벌 설정 (선택)
+
+- [ ] `~/.claude/CLAUDE.md` 생성 또는 편집:
+```bash
+nano ~/.claude/CLAUDE.md
+```
+- [ ] 권장 설정 항목:
+  - 선호 언어 (예: "한국어로 소통한다")
+  - 작업 원칙 (자율 모드, 검증 필수 등)
+  - 보고 형식 (변경 요약 → 파일 목록 → 검증 결과)
+- [ ] 프로젝트별 설정은 해당 프로젝트에서 Claude Code가 자동 생성
 
 ---
 
@@ -151,3 +210,4 @@ sudo ~/bin/fix-firewall.sh
 
 - 2026-03-11: 초안 작성
 - 2026-03-11: WSL2/Linux Phase 0 및 서비스 관리 섹션 추가
+- 2026-03-11: C6~C9 에이전트/메모리 설정 가이드 보강

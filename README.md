@@ -157,8 +157,14 @@ $HOME/
 ├── .remotecc/                   # RCC runtime
 │   ├── bin/remotecc             # Binary (symlink → releases/current)
 │   ├── bot_settings.json        # Discord bot config
-│   └── role_map.json            # Channel ↔ role mapping
+│   ├── role_map.json            # Channel ↔ role mapping
+│   ├── role-context/            # Agent identity prompts
+│   │   ├── mac-mini.md
+│   │   └── pmd.md
+│   └── shared_agent_memory/     # Auto-managed cross-session memory
+│       └── pmd.json
 ├── .claude/
+│   ├── CLAUDE.md                # Global workflow instructions
 │   └── commands/                # Skill symlinks
 ├── .local/
 │   ├── share/pixel-claw-dashboard/
@@ -176,6 +182,99 @@ $HOME/
 |------|---------|---------|
 | 8791 | PCD Production | Dashboard web UI + API |
 | 8792 | PCD Preview | Development preview |
+
+## Agent & Memory Configuration
+
+After the basic setup, configure agent identities and memory to get the most out of the multi-agent workflow.
+
+### 1. role_map.json — Channel ↔ Agent Mapping
+
+Create `~/.remotecc/role_map.json` to bind Discord channels to agent roles:
+
+```json
+{
+  "byChannelId": {
+    "123456789012345678": {
+      "roleId": "mac-mini",
+      "promptFile": "~/.remotecc/role-context/mac-mini.md"
+    },
+    "234567890123456789": {
+      "roleId": "pmd",
+      "promptFile": "~/.remotecc/role-context/pmd.md",
+      "provider": "claude",
+      "workspace": "~/my-project"
+    }
+  },
+  "fallbackByChannelName": {
+    "enabled": true
+  },
+  "byChannelName": {
+    "td-cc": {
+      "roleId": "td",
+      "promptFile": "~/.remotecc/role-context/td.md"
+    }
+  },
+  "meeting": {
+    "available_agents": [
+      { "role_id": "pmd", "display_name": "Project Manager", "keywords": ["planning", "schedule"] },
+      { "role_id": "td", "display_name": "Tech Director", "keywords": ["architecture", "code"] }
+    ],
+    "summary_agent": "pmd"
+  }
+}
+```
+
+Fields per binding:
+- `roleId` (required) — Unique agent identifier
+- `promptFile` (required) — Path to the agent's identity/prompt file
+- `provider` (optional) — Force `"claude"` or `"codex"` for this channel
+- `workspace` (optional) — Working directory override
+
+To find a channel ID: Enable Discord Developer Mode → right-click channel → "Copy Channel ID".
+
+### 2. role-context — Agent Identity Files
+
+Place agent identity/prompt files in `~/.remotecc/role-context/`:
+
+```
+~/.remotecc/role-context/
+├── mac-mini.md          # Main control agent
+├── pmd.md               # Project manager agent
+├── td.md                # Tech director agent
+└── ...
+```
+
+Each file is a markdown prompt (max 12,000 chars) that defines the agent's role, responsibilities, and behavioral guidelines. RCC injects this as a `[Channel Role Binding]` section in the system prompt.
+
+Example `pmd.md`:
+```markdown
+You are the Project Manager agent.
+- Track project milestones and blockers
+- Coordinate between agents via send-agent-message
+- Write status reports in Korean
+```
+
+### 3. shared_agent_memory — Cross-Session Memory
+
+RCC automatically maintains `~/.remotecc/shared_agent_memory/{role_id}.json` for each agent. This stores recent conversation turns (up to 40) and shares context across sessions:
+
+- When an agent has both Claude and Codex sessions, cross-provider turns are shared
+- Up to 6 recent turns (6,000 chars) are injected as `[Shared Agent Memory]` in system prompts
+- No manual setup needed — files are created automatically on first use
+
+### 4. Claude Code Memory & Project Config
+
+```
+~/.claude/
+├── CLAUDE.md                        # Global workflow instructions
+├── settings.json                    # Global Claude Code settings
+└── projects/
+    └── -Users-<you>-<project>/
+        └── CLAUDE.md                # Project-specific instructions
+```
+
+- **`~/.claude/CLAUDE.md`** — Global instructions applied to all Claude Code sessions. Set your language preference, work principles, and reporting format here.
+- **Project CLAUDE.md** — Created per-project by Claude Code. Add project-specific conventions and architecture notes.
 
 ## Troubleshooting
 
