@@ -1,6 +1,6 @@
 ---
 name: rcc-release
-description: Build and deploy RemoteCC from dev branch to production. Merges dev→main, builds release binary, deploys to ~/.remotecc/bin/ and mac-book, restarts dcserver. Use when development is complete and ready to release.
+description: Build and deploy RemoteCC from dev branch to production. Merges dev→main, builds release binary, deploys to ~/.remotecc/bin/ and secondary machines, restarts dcserver. Use when development is complete and ready to release.
 ---
 
 RemoteCC 트렁크 기반 릴리즈 스킬.
@@ -31,12 +31,12 @@ RemoteCC 트렁크 기반 릴리즈 스킬.
    ```
    > 빌드 완료 시 `~/.remotecc/bin/remotecc`에 자동 배포 + codesign 처리됨
 
-4. **mac-book 배포**
+4. **원격 머신 배포** (멀티 머신 환경인 경우)
    ```bash
-   scp -P 22 dist/remotecc-macos-aarch64 <user>@<macbook-ip>:~/.remotecc/bin/remotecc
-   ssh <user>@<macbook-ip> "chmod +x ~/.remotecc/bin/remotecc && codesign --force --sign - ~/.remotecc/bin/remotecc"
+   scp -P 22 dist/remotecc-macos-aarch64 <user>@<remote-ip>:~/.remotecc/bin/remotecc
+   ssh <user>@<remote-ip> "chmod +x ~/.remotecc/bin/remotecc && codesign --force --sign - ~/.remotecc/bin/remotecc"
    ```
-   > `<user>`와 `<macbook-ip>`는 환경에 맞게 설정. Tailscale IP 등 사용.
+   > `<user>`와 `<remote-ip>`는 환경에 맞게 설정. Tailscale IP 등 사용.
 
 6. **dcserver 재시작**
    ```bash
@@ -65,4 +65,4 @@ RemoteCC 트렁크 기반 릴리즈 스킬.
 
 - dcserver 재시작 시 Claude 작업 세션(remoteCC-*)은 건드리지 않음
 - 고아 세션은 새 dcserver 기동 시 자동 정리됨
-- mac-book SSH: `<user>@<macbook-ip>`
+- 원격 머신 SSH: `<user>@<remote-ip>`

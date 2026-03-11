@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-ROLE_ID="${1:?Usage: open_local_agent.sh <roleId> <mac-mini|mac-book> [claude|codex] [new|pick|headless] [channelName|channelId]}"
-MACHINE="${2:?Usage: open_local_agent.sh <roleId> <mac-mini|mac-book> [claude|codex] [new|pick|headless] [channelName|channelId]}"
+ROLE_ID="${1:?Usage: open_local_agent.sh <roleId> <hostname> [claude|codex] [new|pick|headless] [channelName|channelId]}"
+MACHINE="${2:?Usage: open_local_agent.sh <roleId> <hostname> [claude|codex] [new|pick|headless] [channelName|channelId]}"
 PROVIDER="${3:-claude}"
 MODE="${4:-continue}"
 CHANNEL_HINT="${5:-}"

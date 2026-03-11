@@ -1,6 +1,6 @@
 ---
 name: skill-sync
-description: Distribute skills from central 99_Skills to each tool's directory via symlinks. Use when adding a new skill, changing skill targets, or after pulling Obsidian Sync updates that include new skills.
+description: Distribute skills from central skills directory to each tool's directory via symlinks. Use when adding a new skill, changing skill targets, or after pulling updates that include new skills.
 ---
 
 Use this skill to synchronize skills across Codex and Claude Code.

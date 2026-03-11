@@ -6,7 +6,7 @@
 # 새 Mac에서 전체 개발/운영 스택을 설정하는 인터랙티브 스크립트
 # - RemoteCC (RCC): Rust 기반 Discord 봇 서버 (원격 CLI 제어)
 # - PixelClawDashboard (PCD): Node.js 웹 대시보드 + Discord announce 봇
-# - Skills 시스템: Obsidian vault 기반 스킬 배포 (심링크)
+# - Skills 시스템: 중앙 디렉토리 기반 스킬 배포 (심링크)
 # - Launchd 서비스: RCC dcserver, PCD 백그라운드 서비스
 #
 # 사용법:
@@ -1305,7 +1305,7 @@ phase_9_verification() {
     if (( skill_count > 0 )); then
         success "Claude Code 스킬: ${skill_count}개 등록됨"
         if (( broken_count > 0 )); then
-            warn "깨진 심링크: ${broken_count}개 (Obsidian Sync 미완료?)"
+            warn "깨진 심링크: ${broken_count}개 (스킬 원본 디렉토리 확인 필요)"
         fi
     else
         warn "등록된 스킬 없음"

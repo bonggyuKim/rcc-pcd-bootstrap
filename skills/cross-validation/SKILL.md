@@ -10,7 +10,7 @@ description: Codex-Claude 교차검증 skill. 한쪽 모델이 세운 계획(pla
 
 ## 사전 조건
 
-- `codex` CLI + `claude` CLI 설치 필요 (mac-mini, mac-book 모두 가능)
+- `codex` CLI + `claude` CLI 설치 필요
 - 검증할 plan 파일이 존재해야 함
 
 ## 사용법

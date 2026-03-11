@@ -1,23 +1,18 @@
 ---
 name: local-agent-session
-description: 현재 채널의 에이전트를 로컬 Ghostty 터미널에서 열어준다. "터미널에서 작업할래", "맥미니에서 로컬로 열어줘", "맥북 터미널에서 이어서", "로컬 세션 열어줘", "터미널에서 코덱스로 작업할래", "이전 대화 이어서 작업할래", "백그라운드로 돌려줘" 등의 요청에 트리거한다. 어느 에이전트 채널에서든 사용 가능하며, 자신의 roleId를 자동으로 인식한다.
+description: 현재 채널의 에이전트를 로컬 터미널에서 열어준다. "터미널에서 작업할래", "로컬로 열어줘", "로컬 세션 열어줘", "터미널에서 코덱스로 작업할래", "이전 대화 이어서 작업할래", "백그라운드로 돌려줘" 등의 요청에 트리거한다. 어느 에이전트 채널에서든 사용 가능하며, 자신의 roleId를 자동으로 인식한다.
 ---
 
-에이전트의 로컬 터미널 세션을 Ghostty + tmux + bypass 모드로 연다.
+에이전트의 로컬 터미널 세션을 tmux + bypass 모드로 연다. (터미널 자동 감지: Ghostty → Terminal.app → xterm)
 
 ## 트리거 예시
-- "터미널에서 작업할래 장비는 맥미니"
-- "맥북에서 터미널에서 이어서 작업할래"
-- "로컬 세션 열어줘 맥미니"
-- "맥북에서 로컬로 열어줘"
-- "터미널에서 코덱스로 작업할래 맥미니"
-- "맥북에서 클로드로 열어줘"
-- "이전 대화 이어서 작업할래 맥미니"
-- "맥북에서 디스코드 대화 이어가고 싶어"
-- "맥미니에서 resume으로 열어줘"
-- "맥미니에서 백그라운드로 돌려줘"
-- "맥북에서 헤드리스로 실행해줘"
-- "창 안 띄우고 맥미니에서 돌려줘"
+- "터미널에서 작업할래 장비는 `<hostname>`"
+- "로컬 세션 열어줘"
+- "터미널에서 코덱스로 작업할래"
+- "이전 대화 이어서 작업할래"
+- "백그라운드로 돌려줘"
+- "헤드리스로 실행해줘"
+- "창 안 띄우고 돌려줘"
 
 ## Provider 규칙
 - **명시하지 않으면**: 현재 채널의 provider를 따른다 (claude 채널이면 claude, codex 채널이면 codex)
@@ -39,7 +34,7 @@ description: 현재 채널의 에이전트를 로컬 Ghostty 터미널에서 열
 
 ## 실행
 ```bash
-bash <skill_dir>/scripts/open_local_agent.sh <roleId> <mac-mini|mac-book> [claude|codex] [new|pick|headless] [channelName|channelId]
+bash <skill_dir>/scripts/open_local_agent.sh <roleId> <hostname> [claude|codex] [new|pick|headless] [channelName|channelId]
 ```
 
 - 3번째 인자 생략 시 기본값은 `claude`. 호출하는 에이전트가 자신의 provider를 알고 있으므로 적절히 넘겨야 한다.
@@ -51,7 +46,7 @@ bash <skill_dir>/scripts/open_local_agent.sh <roleId> <mac-mini|mac-book> [claud
 2. `~/.remotecc/role_map.json`에서 현재 채널의 `workspace` 경로를 우선 조회한다. 채널 인자가 없으면 provider 기반으로 fallback한다.
 3. 채널 인자가 있으면 `local-{roleId}-{channel}` 이름의 tmux 세션을 생성한다
 4. 선택된 provider CLI를 bypass 모드로 실행한다 (continue=최근대화, pick=피커, new=새세션, headless=tmux만)
-5. headless가 아니면 Ghostty 창이 열리며 해당 tmux 세션에 attach된다
+5. headless가 아니면 터미널 창이 열리며 해당 tmux 세션에 attach된다
 
 ## 주의사항
 - **장비를 명시하지 않으면 반드시 사용자에게 물어봐야 한다** (알아서 결정 금지)
