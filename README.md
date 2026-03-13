@@ -10,13 +10,46 @@ This bootstrap installs and configures three components:
 - **[PixelClawDashboard (PCD)](https://github.com/itismyfield/PixelClawDashboard)** — Node.js web dashboard for monitoring agent status, with a Discord announce bot
 - **Skills System** — Claude Code slash commands (symlinked from a central directory) for infrastructure management
 
+## Architecture Overview
+
+![RCC + PCD Architecture](docs/architecture-flow.png)
+
+> [Excalidraw 원본](docs/architecture-flow.excalidraw) — Excalidraw 앱에서 열어 편집 가능
+
+### Message Flow
+
 ```
-Discord ←→ RemoteCC (Rust) ←→ Claude/Codex CLI ←→ tmux
-                ↕
-        PixelClawDashboard (Node.js) ←→ SQLite DB
-                ↕
-        Skills (symlinks) ←→ ~/.claude/commands/
+1. Discord 사용자 메시지 → RCC Discord Bot 수신
+2. RCC: channel ID → role_map.json → 에이전트 역할 결정 (-cc=Claude, -cdx=Codex)
+3. RCC: prompt_builder가 7개 계층의 프롬프트를 조립
+4. RCC: claude -p 또는 codex exec CLI 프로세스 생성 (tmux 세션)
+5. CLI가 응답 생성 → RCC turn_bridge가 스트리밍으로 Discord에 전송
 ```
+
+### Prompt Injection Layers
+
+CLI에 전달되는 시스템 프롬프트는 7개 계층으로 구성됩니다:
+
+| Layer | Source | Limit | Description |
+|-------|--------|-------|-------------|
+| 1 | `~/.claude/CLAUDE.md` | — | 전역 워크플로우 원칙 |
+| 2 | `AGENTS.md` | 6K chars | 공유 에이전트 규칙 |
+| 3 | `IDENTITY.md` | 12K chars | 역할별 정체성 (role_map → promptFile) |
+| 4 | Shared Agent Memory | 3K chars | 교차 세션 메모리 (자동 관리) |
+| 5 | Skills Catalog | — | manifest.json → `/skill-name` 목록 |
+| 6 | Peer Agent Directory | — | 다른 에이전트 디렉토리 (협업용) |
+| 7 | Project Memory | — | MEMORY.md + long-term-memory/ |
+
+### PCD Integration
+
+PCD는 에이전트 간 협업을 위한 오케스트레이션 허브입니다:
+
+- **`POST /api/discord/send-target`** — 에이전트 간 메시지 전송 (명령봇 경유, 수신 에이전트가 응답)
+- **dispatch-watcher** — `handoff/` 디렉토리 폴링 → 에이전트 자동 라우팅
+- **round-table** — `/meeting start` → 다자간 회의 소환
+- **WebSocket** — 대시보드 실시간 업데이트
+
+> **두 종류의 Discord 봇**: 명령봇(에이전트 응답) vs 알림봇(정보 전달만, 에이전트 무반응)
 
 ## Supported Platforms
 
@@ -324,8 +357,43 @@ ls -la ~/.claude/commands/
 python3 skills/skill-sync/scripts/sync_skills.py --central skills/ --verbose
 ```
 
+## (Optional) Recommended Obsidian Vault Structure
+
+> 아래는 CookingHeart 프로젝트에서 사용하는 구성 예시입니다. **필수가 아닌 선택사항**이며, 자신의 프로젝트에 맞게 변경하거나 생략할 수 있습니다.
+
+에이전트 프롬프트와 스킬을 Obsidian Vault에서 관리하면 버전 관리, 검색, 에이전트 간 공유가 편리합니다:
+
+```
+ObsidianVault/RemoteVault/          # (선택) 에이전트 관리용 볼트
+├── agents/
+│   ├── _shared/                    # 모든 에이전트가 공유하는 프롬프트
+│   │   ├── AGENTS.md               # 에이전트 레지스트리
+│   │   └── cookingheart.md         # 프로젝트 공유 컨텍스트
+│   └── {role-id}/                  # 에이전트별 디렉토리
+│       ├── identity/IDENTITY.md    # 역할 정의 (→ role_map.json promptFile)
+│       ├── MEMORY.md               # 자동 메모리 인덱스
+│       └── long-term-memory/       # 장기 메모리 파일
+└── 99_Skills/                      # 스킬 중앙 저장소
+    ├── manifest.json               # 스킬 목록 (RCC가 로드)
+    └── {skill-name}/SKILL.md       # 개별 스킬 정의
+```
+
+### (Optional) Recommended Skills for Orchestration
+
+> 아래 스킬들은 다중 에이전트 운영 시 유용하지만, **기본 RCC+PCD 사용에는 필수가 아닙니다.**
+
+| Skill | Purpose |
+|-------|---------|
+| `skill-sync` | 중앙 스킬 디렉토리 → Claude/Codex 심링크 배포 |
+| `send-agent-message` | PCD API 경유 에이전트 간 메시지 전송 |
+| `pcd-runtime-ops` | PCD 배포/재시작/복구 |
+| `remotecc-runtime-ops` | RCC 배포/재시작/복구 |
+| `create-issue` | PMD 포맷스펙 GitHub 이슈 생성 |
+| `cross-validation` | Codex-Claude 교차검증 (계획 품질 개선) |
+
 ## Documentation
 
+- [Architecture Diagram (Excalidraw)](docs/architecture-flow.excalidraw) — 메시지 흐름 & 프롬프트 주입 계층 다이어그램
 - [Distribution Guide](docs/distribution-guide.md) — Architecture, prerequisites, runtime structure
 - [Installation Checklist](docs/installation-checklist.md) — Step-by-step manual tasks
 
